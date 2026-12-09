@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AEGIS — All-for-One Cooperative Peer Support & Game Master Platform</title>
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
+        header { max-width: 1200px; margin: 0 auto 24px auto; border-bottom: 1px solid #334155; padding-bottom: 16px; }
+        h1, h2, h3 { color: #38bdf8; margin-top: 0; }
+        .card { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+        input, textarea, select { width: 100%; box-sizing: border-box; background: #0f172a; border: 1px solid #475569; color: #f8fafc; padding: 8px; border-radius: 4px; margin-bottom: 10px; }
+        button { background: #0284c7; color: white; border: none; padding: 10px 16px; border-radius: 4px; cursor: pointer; font-weight: 600; }
+        button:hover { background: #0369a1; }
+        .btn-gm { background: #7c3aed; }
+        .btn-gm:hover { background: #6d28d9; }
+        .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+        .risk-LOW { background: #065f46; color: #6ee7b7; }
+        .risk-MODERATE { background: #92400e; color: #fde68a; }
+        .risk-HIGH, .risk-CRITICAL { background: #991b1b; color: #fecaca; }
+        .role-GAMEMASTER { background: #5b21b6; color: #ddd6fe; }
+        .reply { background: #0f172a; border-left: 3px solid #38bdf8; padding: 10px; margin: 8px 0; border-radius: 4px; }
+        .gm-room { border: 1px solid #7c3aed; background: #1e1b4b; }
+        .crisis-banner { background: #450a0a; border: 1px solid #dc2626; padding: 12px; border-radius: 6px; margin-bottom: 20px; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>AEGIS: All-for-One Global Cooperative Support Forum</h1>
+        <p>Channel frustration into structured community problem-solving. Monitored by longitudinal pattern triage and supported by accredited <strong>Game Masters (Specialists)</strong>.</p>
+        <div class="crisis-banner">
+            <strong>Immediate Safety Notice:</strong> This platform provides peer support and specialist triage. If you or someone else is in immediate physical danger or experiencing an acute mental health crisis, contact your local emergency number immediately (EU: <strong>112</strong> | US/Canada: <strong>911 / 988</strong> | UK: <strong>999 / 111</strong>).
+        </div>
+    </header>
+
+    <div class="container">
+        <main>
+            <div class="card">
+                <h2>Post a New Life Quest (Structured Venting & Problem-Solving)</h2>
+                <form action="/quests/create" method="post">
+                    <input type="text" name="username" placeholder="Your Alias / Username" required>
+                    <input type="text" name="title" placeholder="Quest Title (e.g., Navigating severe workplace burnout)" required>
+                    <select name="category">
+                        <option value="Stress & Burnout">Stress & Burnout</option>
+                        <option value="Social Isolation">Social Isolation</option>
+                        <option value="Conflict & Anger Regulation">Conflict & Anger Regulation</option>
+                        <option value="Life Direction & Purpose">Life Direction & Purpose</option>
+                    </select>
+                    <textarea name="content" rows="4" placeholder="Express what is weighing on you constructively. The community and Game Masters are here to help..." required></textarea>
+                    <button type="submit">Publish Quest to Forum</button>
+                </form>
+            </div>
+
+            <h2>Active Community Quests ("All-for-One" Feed)</h2>
+            {% for quest in quests %}
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <h3>#{{ quest.id }} — {{ quest.title }}</h3>
+                    <span class="badge risk-{{ quest.risk_level }}">Triage: {{ quest.risk_level }} ({{ quest.risk_score }})</span>
+                </div>
+                <p style="font-size: 13px; color: #94a3b8;">
+                    Posted by <strong>{{ quest.username }}</strong> | Category: {{ quest.category }} | Status: <strong>{{ quest.status }}</strong>
+                </p>
+                <p>{{ quest.content }}</p>
+
+                <h4>Cooperative Peer & Game Master Responses ({{ quest.replies|length }})</h4>
+                {% for reply in quest.replies %}
+                <div class="reply">
+                    <strong>{{ reply.username }}</strong>
+                    {% if reply.role == 'GAMEMASTER' %}
+                        <span class="badge role-GAMEMASTER">GAME MASTER (SPECIALIST)</span>
+                    {% endif %}
+                    <p style="margin: 6px 0 0 0;">{{ reply.content }}</p>
+                </div>
+                {% endfor %}
+
+                <form action="/quests/{{ quest.id }}/reply" method="post" style="margin-top: 12px;">
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                        <input type="text" name="username" placeholder="Your Username" required>
+                        <select name="role">
+                            <option value="MEMBER">Role: Community Member</option>
+                            <option value="GAMEMASTER">Role: Verified Game Master</option>
+                        </select>
+                    </div>
+                    <textarea name="content" rows="2" placeholder="Offer constructive perspective, practical advice, or solidarity..." required></textarea>
+                    <button type="submit">Contribute Solution (+10 Karma)</button>
+                </form>
+            </div>
+            {% endfor %}
+        </main>
+
+        <aside>
+            <div class="card gm-room">
+                <h2>Summon a Game Master (Private 1-on-1 Room)</h2>
+                <p style="font-size: 14px;">Need confidential support outside the public forum? Open a private intervention room with an accredited specialist.</p>
+                <form action="/gm-rooms/summon" method="post">
+                    <input type="text" name="username" placeholder="Your Username" required>
+                    <input type="number" name="quest_id" placeholder="Related Quest ID (optional, 0 if none)" value="0">
+                    <input type="text" name="reason" placeholder="Brief topic for the Game Master" required>
+                    <button type="submit" class="btn-gm">Open Private GM Room</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Active Private GM Rooms</h2>
+                {% for room in rooms %}
+                <div class="card gm-room">
+                    <strong>Room #{{ room.id }}</strong> ({{ room.member_name }} &amp; {{ room.gm_name }})
+                    <p style="font-size: 12px; color: #c4b5fd;">Trigger: {{ room.trigger_reason }}</p>
+                    {% for msg in room.messages %}
+                    <div class="reply">
+                        <strong>{{ msg.username }}</strong>: {{ msg.message }}
+                    </div>
+                    {% endfor %}
+                    <form action="/gm-rooms/{{ room.id }}/message" method="post">
+                        <input type="text" name="username" placeholder="Sender Username" required>
+                        <select name="role">
+                            <option value="MEMBER">Member</option>
+                            <option value="GAMEMASTER">Game Master</option>
+                        </select>
+                        <input type="text" name="message" placeholder="Write private message..." required>
+                        <button type="submit" class="btn-gm">Send Private Message</button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="card">
+                <h2>Cooperative Karma Leaderboard</h2>
+                <p style="font-size: 13px; color: #94a3b8;">Recognizing constructive peer solidarity ("All-for-One").</p>
+                <ul>
+                    {% for member in leaderboard %}
+                    <li><strong>{{ member.username }}</strong> ({{ member.role }}) — {{ member.karma_points }} pts</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </aside>
+    </div>
+</body>
+</html>
